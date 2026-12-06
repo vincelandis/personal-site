@@ -68,7 +68,7 @@ function WishList({ dataSource, isLoading }: WishListProps) {
               <img className='image' src={o.image_address} />
             </div>
             <div className='wish-text'>
-              <h2>{o.name}</h2>
+              <h2 className='wish-title'>{o.name}</h2>
             </div>
             <div className={fulfilled(o) ? 'quantity-fulfilled' : ''}>
               <span>{o.purchased || 0} of {o.total_wanted && o.total_wanted > 0 ? o.total_wanted : '∞'} purchased</span>
@@ -84,7 +84,7 @@ function WishList({ dataSource, isLoading }: WishListProps) {
       {modalOpen && selectedWish && (
         <div className="modal">
           <div className="modal-content">
-            <h3>Are you buying "{selectedWish.name}"?</h3>
+            <h3>Are you buying "<span className='wish-title'>{selectedWish.name}</span>"?</h3>
             <p>Update the total purchased count:
               {(selectedWish && selectedWish.total_wanted && selectedWish.total_wanted > 0)
                 ? ` (Maximum is ${selectedWish.total_wanted})`
