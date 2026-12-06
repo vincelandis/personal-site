@@ -24,6 +24,7 @@ export interface Wish {
 
 interface WishListProps {
   dataSource: Wish[];
+  isLoading: boolean;
 }
 
 const fulfilled = (wish: Wish) => {
@@ -34,7 +35,7 @@ const MAX_REASONABLE_PURCHASES = 100;
 
 const isInfiniteWish = (wish: Wish) => !wish.total_wanted || wish.total_wanted <= 0;
 
-function WishList({ dataSource }: WishListProps) {
+function WishList({ dataSource, isLoading }: WishListProps) {
 
   const [modalOpen, setModalOpen] = useState(false);
   const [selectedWish, setSelectedWish] = useState<Wish | null>(null);
@@ -42,7 +43,9 @@ function WishList({ dataSource }: WishListProps) {
 
   return (
     <div className='wishlist-container'>
-      {(dataSource?.length > 0 ? dataSource : DummyWishes)
+      {dataSource.length === 0 && !isLoading
+        ? <p>No data found</p>
+        : (dataSource?.length > 0 ? dataSource : DummyWishes)
         .slice()
         .sort((a: Wish, b: Wish) => {
           const aInfinite = isInfiniteWish(a);

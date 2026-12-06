@@ -23,18 +23,22 @@ function App() {
   const [mode, setMode] = useState('standard')
   const [wishes, setWishes] = useState<Wish[]>([])
   const [purchases, setPurchases] = useState<WishPurchase[]>([])
+  const [wishesLoaded, setWishesLoaded] = useState(false)
 
   useEffect(() => {
     async function getPurchases() {
       const { data: purchases } = await supabase.from('wish_purchase').select('*')
-      const { data: wishes } = await supabase.from('wish').select('*')
+      const { data: wishes, error: wishesError } = await supabase.from('wish').select('*')
 
       if (purchases && purchases.length > 1) {
         setPurchases(purchases)
       }
 
-      if (wishes && wishes.length > 1) {
-        setWishes(wishes)
+      if (wishesError) {
+        console.error('Error loading wishes:', wishesError)
+      } else {
+        setWishes(wishes ?? [])
+        setWishesLoaded(true)
       }
 
       const orphaned = purchases?.filter(p => !wishes?.find(w => w.id === p.id))
@@ -68,7 +72,9 @@ function App() {
           .map(w => ({
             ...w,
             purchased: purchases.find(p => p.id === w.id)?.purchased,
-          }))} />
+          }))}
+          isLoading={!wishesLoaded}
+        />
       </div>
     </>
   )
